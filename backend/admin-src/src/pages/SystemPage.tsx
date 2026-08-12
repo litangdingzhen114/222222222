@@ -289,8 +289,8 @@ function NamingProfileCard() {
       <Alert
         showIcon
         type="success"
-        message="当前已固定为海林村内容命名"
-        description="后台和小程序接口统一展示海林村、海林·溪谷、寻野村咖等名称。旧缓存或旧数据会在接口返回时自动转换。"
+        message="当前已固定为村野寻迹内容命名"
+        description="后台和小程序接口统一展示村野寻迹、村野溪谷、寻野村咖等名称。旧缓存或旧数据会在接口返回时自动转换。"
         style={{ marginBottom: 16 }}
       />
       <Form
@@ -300,7 +300,7 @@ function NamingProfileCard() {
         onFinish={(values) => saveMutation.mutate(values)}
       >
         <Form.Item name="mode" label="当前方案" rules={[{ required: true }]}>
-          <Segmented block options={[{ label: '海林村 / 寻野村咖', value: 'hailin' }]} />
+          <Segmented block options={[{ label: '村野寻迹 / 寻野村咖', value: 'hailin' }]} />
         </Form.Item>
       </Form>
       <Descriptions column={{ xs: 1, md: 2 }} bordered size="small">

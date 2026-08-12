@@ -186,7 +186,7 @@ function AdminLayout() {
   });
 
   const activeProfile = namingQuery.data?.activeProfile;
-  const placeName = activeProfile?.placeName || '海林村';
+  const placeName = activeProfile?.placeName || '村野寻迹';
 
   const abnormalCount =
     configQuery.data?.items.filter((item) => item.status === 'abnormal').length ?? 0;
@@ -212,8 +212,8 @@ function AdminLayout() {
         <div className="brand-block">
           <img className="brand-logo" src={brandLogo} alt="" />
           <div className="brand-text">
-            <strong>{placeName}文旅后台</strong>
-            <span>数字文旅运营中心</span>
+            <strong>{placeName}</strong>
+            <span>内容工作台</span>
           </div>
         </div>
         <Menu

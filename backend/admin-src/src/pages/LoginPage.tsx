@@ -34,17 +34,17 @@ export function LoginPage() {
       <section className="login-shell">
         <Card className="login-card">
           <div className="login-brand">
-            <img className="brand-logo large" src={brandLogo} alt="海林村文旅后台" />
+            <img className="brand-logo large" src={brandLogo} alt="村野寻迹" />
             <div>
-              <Title level={2}>海林村文旅后台</Title>
-              <Text type="secondary">海林村数字文旅运营中心</Text>
+              <Title level={2}>村野寻迹</Title>
+              <Text type="secondary">乡野内容工作台</Text>
             </div>
           </div>
           <Form form={form} layout="vertical" onFinish={submit} autoComplete="off">
             <Form.Item
               label="管理员账号"
               name="username"
-              initialValue="hailin-admin"
+              initialValue="admin"
               rules={[{ required: true, message: '请输入管理员账号' }]}
             >
               <Input size="large" prefix={<UserOutlined />} placeholder="请输入管理员账号" />
@@ -61,7 +61,7 @@ export function LoginPage() {
               />
             </Form.Item>
             <Button type="primary" htmlType="submit" size="large" block>
-              登录后台
+              进入工作台
             </Button>
           </Form>
           {showDevTokenTip ? (
@@ -73,8 +73,8 @@ export function LoginPage() {
         <div className="login-visual-panel" aria-hidden="true">
           <img src={loginVisual} alt="" />
           <div className="login-visual-caption">
-            <strong>海林村数字文旅运营中心</strong>
-            <span>山水村落与游客服务的日常中枢</span>
+            <strong>村野寻迹内容工作台</strong>
+            <span>山水、田园与乡野记录的日常中枢</span>
           </div>
         </div>
       </section>

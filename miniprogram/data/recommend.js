@@ -53,7 +53,7 @@ module.exports = {
     },
     {
       id: "hailin-creek",
-      title: "海林·溪谷",
+      title: "村野溪谷",
       subtitle: "溪谷步道、石桥和亲水慢行",
       buttonText: "去导航",
       icon: "溪",
@@ -111,7 +111,7 @@ module.exports = {
     {
       id: "monitor",
       title: "实时监控",
-      desc: "查看海林村慢直播，了解田园、溪谷和村口实时画面。",
+      desc: "查看村野寻迹慢直播，了解田园、溪谷和村口实时画面。",
       status: "直播看景",
       actionText: "查看直播",
       icon: "播",
@@ -159,7 +159,7 @@ module.exports = {
           imageUrl: "https://www.hailin.store/assets/photos/ai-product-black-pork.jpg",
         },
         {
-          title: "海林村土蜂蜜",
+          title: "村野寻迹土蜂蜜",
           imageClass: "ph-product-honey",
           icon: "蜜",
           imageUrl: "https://www.hailin.store/assets/photos/ai-product-honey.jpg",
@@ -178,7 +178,7 @@ module.exports = {
           imageUrl: "https://www.hailin.store/assets/photos/ai-map-tianpu-station.jpg",
         },
         {
-          title: "海林·溪谷",
+          title: "村野溪谷",
           imageClass: "ph-creek",
           icon: "溪",
           imageUrl: "https://www.hailin.store/assets/photos/ai-map-hailin-creek.jpg",
@@ -204,7 +204,7 @@ module.exports = {
     },
     {
       id: "creek-valley",
-      title: "海林·溪谷",
+      title: "村野溪谷",
       imageClass: "ph-creek",
       icon: "溪",
       imageUrl: "/assets/scenes/hailin-creek-waterfall.jpg",
@@ -212,7 +212,7 @@ module.exports = {
     },
     {
       id: "museum",
-      title: "海林村展陈馆",
+      title: "村野寻迹展陈馆",
       imageClass: "ph-village",
       icon: "馆",
       imageUrl: "https://www.hailin.store/assets/photos/ai-village-gate.jpg",
@@ -245,7 +245,7 @@ module.exports = {
     {
       id: "chicken",
       title: "土鸡可以提前预订，到村前让后台确认库存",
-      user: "海林村农品站",
+      user: "村野寻迹农品站",
       imageClass: "ph-product-chicken",
       icon: "鸡",
       imageUrl: "https://www.hailin.store/assets/photos/ai-product-native-chicken.jpg",
@@ -261,7 +261,7 @@ module.exports = {
     {
       id: "monitor",
       title: "先看慢直播：田园、溪谷和集市素材可以循环播放",
-      user: "海林村运营中心",
+      user: "村野寻迹运营中心",
       imageClass: "ph-ricefish",
       icon: "播",
       imageUrl: "https://www.hailin.store/assets/photos/ricefish-paddy.jpg",
@@ -276,7 +276,7 @@ module.exports = {
     },
     {
       id: "creek-valley",
-      title: "海林·溪谷适合慢行、亲水和户外场地活动",
+      title: "村野溪谷适合慢行、亲水和户外场地活动",
       user: "溪谷向导",
       imageClass: "ph-creek",
       icon: "溪",
@@ -317,7 +317,7 @@ module.exports = {
     {
       id: "service",
       title: "到村先看服务卡：停车、公厕、讲解和慢直播都能查",
-      user: "海林村游客中心",
+      user: "村野寻迹游客中心",
       imageClass: "ph-village",
       icon: "服",
       imageUrl: "https://www.hailin.store/assets/photos/ai-village-gate.jpg",

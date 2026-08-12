@@ -58,7 +58,7 @@ priorityIds.forEach((id) => {
 });
 
 assert(
-  spots.some((item) => item.id === "creek-trail" && item.name === "海林·溪谷"),
+  spots.some((item) => item.id === "creek-trail" && item.name === "村野溪谷"),
   "creek detail should use the user-facing Hailin valley name",
 );
 assert(

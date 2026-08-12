@@ -53,9 +53,9 @@ const KIMI_BASE_URL = (process.env.KIMI_BASE_URL || 'https://api.moonshot.cn/v1'
   '',
 );
 const KIMI_MODEL = process.env.KIMI_MODEL || process.env.LLM_MODEL || 'moonshot-v1-8k';
-const ADMIN_USER = process.env.ADMIN_USER || 'hailin-admin';
+const ADMIN_USER = process.env.ADMIN_USER || 'admin';
 const ADMIN_TOKEN =
-  process.env.ADMIN_TOKEN || (NODE_ENV === 'production' ? '' : 'hailin-admin-dev-token');
+  process.env.ADMIN_TOKEN || (NODE_ENV === 'production' ? '' : 'cunye-admin-dev-token');
 const ADMIN_LOGIN_PASSWORD =
   process.env.ADMIN_LOGIN_PASSWORD || process.env.ADMIN_PASSWORD || (process.env.VERCEL ? '123456' : '');
 const CONFIG_STORE_KEY = process.env.CONFIG_STORE_KEY || 'hailin:integration-configs';
@@ -86,12 +86,12 @@ const NAMING_PROFILE_FILE = 'naming-profile.json';
 const NAMING_PROFILE_DEFAULTS = {
   hailin: {
     id: 'hailin',
-    label: '海林村方案',
-    appTitle: '一部手机游海林村',
-    placeName: '海林村',
-    villageName: '海林村',
-    regionName: '海林村',
-    creekName: '海林·溪谷',
+    label: '村野寻迹 / 寻野村咖',
+    appTitle: '村野寻迹',
+    placeName: '村野寻迹',
+    villageName: '村野寻迹',
+    regionName: '村野寻迹',
+    creekName: '村野溪谷',
     cafeName: '寻野村咖',
   },
 };
@@ -235,8 +235,8 @@ const productCategories = [
   { id: 'course', name: '研学体验', icon: '研', sort: 4, status: 'PUBLISHED' },
 ];
 
-const LOCATION_TEXT = '海林村';
-const REGION_KEYWORDS = ['海林村', '陈嵘栲古树', '田鱼', '溪谷慢游', '山水村落'];
+const LOCATION_TEXT = '村野寻迹';
+const REGION_KEYWORDS = ['村野寻迹', '陈嵘栲古树', '村野田鱼', '溪谷慢游', '山水村落'];
 const BOOKING_STATUSES = ['new', 'confirmed', 'processing', 'completed', 'cancelled'];
 const FEEDBACK_STATUSES = ['new', 'processing', 'resolved', 'archived'];
 const ORDER_TYPES = ['product', 'service', 'ticket', 'stay', 'venue'];
@@ -417,7 +417,7 @@ function validateStartupConfig() {
   if (!ADMIN_TOKEN) {
     throw new Error('ADMIN_TOKEN is required in production');
   }
-  if (ADMIN_TOKEN === 'hailin-admin-dev-token' || ADMIN_TOKEN.length < 24) {
+  if (ADMIN_TOKEN === 'cunye-admin-dev-token' || ADMIN_TOKEN.length < 24) {
     throw new Error('ADMIN_TOKEN must be a strong random value with at least 24 characters');
   }
   if (!httpsEnabled()) {
@@ -691,9 +691,9 @@ function namingReplacementPairs(values) {
     ['一部手机游青田海林', values.appTitle],
     ['一部手机游海林村', values.appTitle],
     ['黄湖溪谷', values.creekName],
-    ['黄湖林场慢直播', '海林慢直播'],
-    ['黄湖林场农品', '海林农品'],
-    ['黄湖林场长廊', '海林长廊'],
+    ['黄湖林场慢直播', `${values.placeName}慢直播`],
+    ['黄湖林场农品', `${values.placeName}农品`],
+    ['黄湖林场长廊', `${values.placeName}长廊`],
     ['黄湖林场', values.placeName],
     ['浙江省丽水市青田县海口镇海林村', values.placeName],
     ['丽水市青田县海口镇海林村', values.placeName],
@@ -716,8 +716,9 @@ function namingReplacementPairs(values) {
     ['海林慢直播', `${values.placeName}慢直播`],
     ['海林农品', `${values.placeName}农品`],
     ['海林长廊', `${values.placeName}长廊`],
-    ['稻田田鱼', '海林田鱼'],
-    ['青田田鱼', '海林田鱼'],
+    ['海林田鱼', '村野田鱼'],
+    ['稻田田鱼', '村野田鱼'],
+    ['青田田鱼', '村野田鱼'],
     ['青田石韵', '陈嵘栲古树'],
     ['青田石纹手作', '陈嵘栲古树拓印'],
     ['青田石纹', '陈嵘栲古树'],
@@ -1167,7 +1168,7 @@ async function testAmapIntegration() {
   try {
     const url = new URL('/v3/config/district', baseUrl);
     url.searchParams.set('key', apiKey);
-    url.searchParams.set('keywords', '海林村');
+    url.searchParams.set('keywords', LOCATION_TEXT);
     url.searchParams.set('subdistrict', '0');
     const response = await fetch(url, { signal: AbortSignal.timeout(10000) });
     const result = await response.json().catch(() => ({}));
@@ -1395,7 +1396,7 @@ function validateBooking(body) {
   }
 
   return {
-    service: cleanText(body.service, 80) || '海林村讲解服务',
+    service: cleanText(body.service, 80) || '村野寻迹讲解服务',
     date: cleanText(body.date, 40) || new Date().toISOString().slice(0, 10),
     people,
     contact,
@@ -1470,8 +1471,8 @@ function validateOrder(body) {
     clientId,
     type,
     featureId,
-    service: cleanText(body.service, 100) || '海林村文旅服务',
-    item: cleanText(body.item || body.title || body.service, 120) || '海林村文旅服务',
+    service: cleanText(body.service, 100) || '村野寻迹预约服务',
+    item: cleanText(body.item || body.title || body.service, 120) || '村野寻迹预约服务',
     date: cleanText(body.date, 40) || new Date().toISOString().slice(0, 10),
     people,
     contact,
@@ -1692,7 +1693,7 @@ function homePayload() {
     corridor: recommend.corridor,
     feeds: recommend.feeds,
     notice: '今日推荐：先到游客中心确认停车与讲解，再走溪谷步道，午餐预约稻田田鱼家宴',
-    weather: '海林村文旅信息持续更新中，实际服务以运营公告和现场确认为准',
+    weather: '村野寻迹信息持续更新中，实际服务以运营公告和现场确认为准',
     serviceMode: '真实服务已连接',
     locationText: LOCATION_TEXT,
   };
@@ -1952,7 +1953,7 @@ function sanitizeLiveItem(input, fallback = {}, index = 0) {
       : Number(raw.latitude);
   return {
     id,
-    title: cleanText(raw.title, 100) || cleanText(fallback.title, 100) || '海林村慢直播',
+    title: cleanText(raw.title, 100) || cleanText(fallback.title, 100) || '村野寻迹慢直播',
     viewers: normalizePositiveInt(raw.viewers, Number(fallback.viewers) || 0, 0, 999999),
     desc: cleanText(raw.desc, 500) || cleanText(fallback.desc, 500),
     imageClass: cleanText(raw.imageClass, 80) || cleanText(fallback.imageClass, 80),
@@ -2270,7 +2271,7 @@ function normalizedAdminResourceItem(resourceKey, item, index = 0) {
   if (resourceKey === 'spots') {
     return {
       ...base,
-      name: cleanText(item.name || item.title, 120) || '海林村景点',
+      name: cleanText(item.name || item.title, 120) || '村野寻迹景点',
       subtitle: cleanText(item.subtitle || item.category, 160),
       coverImage: image || '/assets/photos/ai-village-gate.jpg',
       images: arrayValue(item.images).length ? arrayValue(item.images) : arrayValue(item.imageUrls),
@@ -2286,7 +2287,7 @@ function normalizedAdminResourceItem(resourceKey, item, index = 0) {
   if (resourceKey === 'routes') {
     return {
       ...base,
-      name: cleanText(item.name || item.title, 120) || '海林村路线',
+      name: cleanText(item.name || item.title, 120) || '村野寻迹路线',
       coverImage: image || '/assets/photos/hailin-creek-ripple.jpg',
       summary: cleanText(item.summary || item.subtitle || item.reason, 500),
       content: cleanText(item.content || item.reason || item.route, 2000),
@@ -2313,7 +2314,7 @@ function normalizedAdminResourceItem(resourceKey, item, index = 0) {
   if (resourceKey === 'map-points') {
     return {
       ...base,
-      name: cleanText(item.name || item.title, 120) || '海林村点位',
+      name: cleanText(item.name || item.title, 120) || '村野寻迹点位',
       type: mapPointTypeValue(item.type),
       imageUrl: image || '/assets/photos/ai-village-gate.jpg',
       longitude: Number(item.longitude || 120.2184),
@@ -2331,7 +2332,7 @@ function normalizedAdminResourceItem(resourceKey, item, index = 0) {
   if (resourceKey === 'products') {
     return {
       ...base,
-      name: cleanText(item.name || item.title, 120) || '海林村农特产',
+      name: cleanText(item.name || item.title, 120) || '村野寻迹农特产',
       subtitle: cleanText(item.subtitle || item.desc, 160),
       coverImage: image || '/assets/photos/ai-fish-keychain.jpg',
       images: arrayValue(item.images).length ? arrayValue(item.images) : image ? [image] : [],
@@ -2536,7 +2537,7 @@ function liveItemFromCamera(data, fallback = {}, index = 0) {
     {
       ...fallback,
       id,
-      title: cleanText(data.name, 100) || cleanText(fallback.title, 100) || '海林村慢直播',
+      title: cleanText(data.name, 100) || cleanText(fallback.title, 100) || '村野寻迹慢直播',
       coverUrl: cleanText(data.coverImage, 500) || cleanText(fallback.coverUrl, 500),
       desc: cleanText(data.description, 500) || cleanText(fallback.desc, 500),
       enabled: status !== 'DISABLED',
@@ -2644,16 +2645,16 @@ function isSupportedGuideQuestion(question) {
 function localGuideReply(question) {
   const text = String(question || '');
   if (text.includes('路线') || text.includes('怎么玩')) {
-    return '推荐“海林村半日慢游”：村口会客点集合，沿溪谷步道慢行，中午安排田鱼家宴，下午看陈嵘栲古树。';
+    return '推荐“村野寻迹半日慢游”：村口会客点集合，沿溪谷步道慢行，中午安排田鱼家宴，下午看陈嵘栲古树。';
   }
   if (text.includes('美食') || text.includes('吃') || text.includes('田鱼') || text.toLowerCase().includes('cafe')) {
-    return '海林村可以把寻野村咖、田鱼家宴、山泉豆腐和民宿茶歇作为主线。第一次来建议先去寻野村咖慢坐，再按人数预约田鱼家宴或溪谷民宿茶歇。';
+    return '村野寻迹可以把寻野村咖、村野田鱼、山泉豆腐和民宿茶歇作为主线。第一次来建议先去寻野村咖慢坐，再按人数预约田鱼家宴或溪谷民宿茶歇。';
   }
   if (text.includes('直播') || text.includes('摄像头')) {
     return '慢直播已按村口会客点、稻鱼田、溪谷步道和侨乡小院组织点位。真实摄像头或 HLS 地址可以由后端替换 liveUrl。';
   }
   if (text.includes('停车') || text.includes('导航')) {
-    return '建议先导航到海林村游客中心，停车点和公共服务点可在全域旅游地图里查看。节假日以现场交通指引为准。';
+    return '建议先导航到村野寻迹游客中心，停车点和公共服务点可在全域旅游地图里查看。节假日以现场交通指引为准。';
   }
   if (text.includes('住宿') || text.includes('民宿')) {
     return '住宿可以优先包装溪谷慢住和侨乡小院，后续接入房态后，可把可订日期、房型和订单状态同步到小程序。';
@@ -2699,8 +2700,8 @@ async function askKimi(body) {
 
   const prompt = buildAiPrompt(body);
   const instructions = [
-    '你是海林村小程序里的 AI 导游。',
-    '回答要短、实用、适合游客阅读。优先围绕海林村、陈嵘栲古树、田鱼、森林溪谷、山水村落和公共服务点。',
+    '你是村野寻迹小程序里的 AI 导游。',
+    '回答要短、实用、适合游客阅读。优先围绕村野寻迹、陈嵘栲古树、村野田鱼、森林溪谷、山水村落和公共服务点。',
     '不要编造具体营业执照、电话、价格或实时余位。涉及预约、价格、直播、房态时提示以后端实时信息为准。',
   ].join('\n');
 
@@ -2785,7 +2786,7 @@ function adminProfile() {
   return {
     id: 'legacy-admin',
     username: ADMIN_USER,
-    displayName: '海林村管理员',
+    displayName: '村野寻迹管理员',
     role: 'SUPER_ADMIN',
     status: 'ACTIVE',
     createdAt: '2026-01-01T00:00:00.000Z',

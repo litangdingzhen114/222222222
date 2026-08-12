@@ -31,7 +31,7 @@ Page({
         role: "assistant",
         source: "local",
         content:
-          "您好，我是海林村导览助手小林，可以帮您推荐路线、美食、公共服务点、住宿和海林村文化。",
+          "您好，我是村野寻迹导览助手小林，可以帮您推荐路线、美食、公共服务点、住宿和村野寻迹文化。",
       },
     ],
   },
@@ -87,7 +87,7 @@ Page({
       id: `msg-${nextIndex + 1}`,
       role: "assistant",
       source: "loading",
-      content: "小林正在整理海林村导览建议...",
+      content: "小林正在整理村野寻迹导览建议...",
     };
     const messages = this.data.messages.concat(userMessage, loadingMessage);
 

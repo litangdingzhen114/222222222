@@ -12,11 +12,11 @@ function delay(ms) {
 
 Page({
   data: {
-    brandKicker: "文旅导览",
+    brandKicker: "乡野导览",
     brandTitle: "一部手机游",
     brandSubtitle: "溪谷、田园、村咖和古树，等你慢慢遇见",
     progress: 12,
-    progressText: "欢迎来到海林村",
+    progressText: "欢迎来到村野寻迹",
     progressSubText: "从村口出发，把一天交给山风和溪水",
     steps: [
       { label: "首页", done: false },
@@ -48,12 +48,12 @@ Page({
           progress: next,
           progressText:
             next > 72
-              ? "欢迎来到海林村"
+              ? "欢迎来到村野寻迹"
               : next > 52
                 ? "山风已经吹到村口"
                 : next > 34
                   ? "把脚步放慢一点"
-                  : "欢迎来到海林村",
+                  : "欢迎来到村野寻迹",
           progressSubText:
             next > 72
               ? "沿着村道慢慢走，故事就在前面"
@@ -121,7 +121,7 @@ Page({
     this.setData({
       progress: 100,
       progressText: "欢迎出发",
-      progressSubText: "现在进入海林村，慢慢看见山水与人间",
+      progressSubText: "现在进入村野寻迹，慢慢看见山水与人间",
       steps: this.data.steps.map((item) => ({
         ...item,
         done: true,

@@ -48,7 +48,7 @@ assert(
   "home should have enough banner stories for a real first screen",
 );
 assert(
-  banners.some((item) => item.title.includes("海林村")),
+  banners.some((item) => item.title.includes("村野寻迹")),
   "banners should make the location explicit",
 );
 assert.strictEqual(
@@ -100,20 +100,20 @@ assert.strictEqual(
 );
 assert(
   [
-    "海林村故事",
+    "村野寻迹故事",
     "侨乡故事",
     "古树年轮",
     "稻鱼体验",
     "出行服务",
     "交通指南",
-    "海林村慢直播",
+    "村野寻迹慢直播",
     "找停车场",
     "找公厕",
     "乡心支付",
     "海口天气",
     "交通出行",
     "AI旅拍",
-    "海林村侨乡",
+    "村野寻迹侨乡",
     "文化云",
     "非遗地图",
     "溪谷老街",
@@ -390,7 +390,7 @@ assert(
   "backend home defaults should include service cards",
 );
 assert(
-  backendSeed.includes("海林村民宿慢住") &&
+  backendSeed.includes("村野寻迹民宿慢住") &&
     backendSeed.includes("寻野村咖开坐") &&
     !backendSeed.includes("周末采摘预约开放"),
   "backend seed banners should be aligned to homestay and village cafe content",

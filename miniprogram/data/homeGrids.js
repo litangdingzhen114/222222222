@@ -59,7 +59,7 @@ const pageOne = [
   },
   {
     id: "hailin-creek",
-    title: "海林·溪谷",
+    title: "村野溪谷",
     icon: "溪",
     iconPath: "/assets/icons/old-street.png",
     url: "/pages/spot-detail/spot-detail?id=creek-trail",

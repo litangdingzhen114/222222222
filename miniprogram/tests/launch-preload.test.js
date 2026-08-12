@@ -51,7 +51,7 @@ assert(
   "launch route dots should not render text labels under the nodes",
 );
 assert(
-  launchJs.includes("欢迎来到海林村") &&
+  launchJs.includes("欢迎来到村野寻迹") &&
     launchJs.includes("山风已经吹到村口") &&
     launchWxml.includes("山水、田园、村咖和村树"),
   "launch page should use visitor-facing welcome copy instead of technical loading text",

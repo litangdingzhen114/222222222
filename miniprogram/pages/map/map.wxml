@@ -65,7 +65,7 @@
       enable-zoom="{{true}}"
       enable-scroll="{{true}}"
     >
-      <cover-view class="map-weather">海林村导览</cover-view>
+      <cover-view class="map-weather">村野寻迹导览</cover-view>
 
       <cover-view class="subtag-float">
         <cover-view
@@ -107,7 +107,7 @@
       <view class="poi-close" bindtap="onCloseSheet">×</view>
       <view class="poi-image-wrap">
         <image wx:if="{{activePoint.imageUrl && !activePoint.imageFailed}}" class="poi-image" src="{{activePoint.imageUrl}}" mode="aspectFill" binderror="onActivePointImageError"></image>
-        <view wx:else class="poi-image-fallback">海林村点位</view>
+        <view wx:else class="poi-image-fallback">村野寻迹点位</view>
         <view class="poi-image-label">{{activePoint.subType}}</view>
       </view>
       <view class="poi-content">

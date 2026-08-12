@@ -1,5 +1,5 @@
 {
-  "description": "一部手机游海林村 - 原生微信小程序",
+  "description": "村野寻迹 - 原生微信小程序",
   "packOptions": {
     "ignore": [
       {
@@ -57,7 +57,7 @@
   "compileType": "miniprogram",
   "libVersion": "3.15.1",
   "appid": "wx10e38a835484ee26",
-  "projectname": "一部手机游海林村",
+  "projectname": "村野寻迹",
   "miniprogramRoot": "miniprogram/",
   "condition": {
     "miniprogram": {

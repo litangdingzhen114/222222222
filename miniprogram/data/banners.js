@@ -1,9 +1,9 @@
 module.exports = [
   {
     id: 'banner-homestay',
-    title: '海林村民宿慢住',
+    title: '村野寻迹民宿慢住',
     subtitle: '住进山水边的精美小院，清晨看溪谷，午后在露台慢坐',
-    tag: '海林村民宿 · 周末慢住',
+    tag: '村野寻迹民宿 · 周末慢住',
     imageClass: 'banner-oujiang',
     icon: '宿',
     imageUrl: 'https://www.hailin.store/assets/photos/ai-map-tianpu-station.jpg'
@@ -11,7 +11,7 @@ module.exports = [
   {
     id: 'banner-xunye-cafe',
     title: '寻野村咖开坐',
-    subtitle: '一杯咖啡、一份米糕，从溪边窗口看见海林村的山野日常',
+    subtitle: '一杯咖啡、一份米糕，从溪边窗口看见村野寻迹的山野日常',
     tag: '村咖 · 咖啡茶歇',
     imageClass: 'banner-ricefish',
     icon: '啡',
@@ -29,7 +29,7 @@ module.exports = [
   {
     id: 'banner-cafe-route',
     title: '从溪谷走到村咖',
-    subtitle: '海林·溪谷、田铺驿站和寻野村咖串成一条轻松慢游线',
+    subtitle: '村野溪谷、田铺驿站和寻野村咖串成一条轻松慢游线',
     tag: '慢游路线 · 民宿村咖',
     imageClass: 'banner-evening',
     icon: '线',

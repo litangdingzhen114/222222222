@@ -93,13 +93,13 @@ function buildLocalReply(question) {
     question.includes("咖啡") ||
     question.toLowerCase().includes("cafe")
   ) {
-    return "海林村地域味道可以突出田鱼、山泉豆腐、时令笋蔬和农家家宴。海林村可优先看“寻野村咖”“田鱼家宴”“溪谷民宿茶歇”这几类。";
+    return "村野寻迹地域味道可以突出田鱼、山泉豆腐、时令笋蔬和农家家宴。村野寻迹可优先看“寻野村咖”“田鱼家宴”“溪谷民宿茶歇”这几类。";
   }
   if (question.includes("直播") || question.includes("摄像头")) {
     return "慢直播建议接入村口广场、溪谷步道、稻鱼田和侨乡会客厅四类点位。当前页面支持后端返回 liveUrl 或 hlsUrl 后直接播放。";
   }
   if (question.includes("AI") || question.includes("智能")) {
-    return "我会优先根据海林村现有景点、路线、餐饮和服务点信息回答，避免给出没有来源的价格和开放时间。";
+    return "我会优先根据村野寻迹现有景点、路线、餐饮和服务点信息回答，避免给出没有来源的价格和开放时间。";
   }
   if (question.includes("停车") || question.includes("导航")) {
     return "建议从“全域旅游地图”查看游客中心、停车场和公共服务点。真实上线后可由后端返回腾讯地图导航参数。";
@@ -122,7 +122,7 @@ function buildLocalReply(question) {
     question.includes("文化") ||
     question.includes("海林")
   ) {
-    return "陈嵘栲古树是海林村很有记忆点的村树，约 350 年树龄。游览时建议只在保护范围外观看和拍照，不攀折树枝。";
+    return "陈嵘栲古树是村野寻迹很有记忆点的村树，约 350 年树龄。游览时建议只在保护范围外观看和拍照，不攀折树枝。";
   }
   return BETA_LIMIT_REPLY;
 }

@@ -1,5 +1,5 @@
 {
-  "navigationBarTitleText": "一部手机游海林村",
+  "navigationBarTitleText": "村野寻迹",
   "navigationStyle": "custom",
   "usingComponents": {
     "section-title": "/components/section-title/section-title",
