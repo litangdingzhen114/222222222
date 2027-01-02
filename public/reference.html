@@ -1,0 +1,73 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="dark" />
+    <title>Lauren Tan Software Factory · Interactive concept</title>
+    <link rel="icon" href="/assets/profile.png" />
+    <link rel="preload" href="/assets/inter.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="stylesheet" href="/reference/style.css" />
+  </head>
+  <body>
+    <div id="viewport">
+      <div id="sizer">
+        <div id="stage">
+          <header>
+            <div class="lights"><i></i><i></i><i></i></div>
+            <button class="identity" data-act="map">
+              <img class="portrait" src="/assets/profile.png" alt="" /><span
+                >Lauren Tan Software Factory<small>@poteto</small></span
+              >
+            </button>
+            <button id="search" data-act="search"><i data-icon="search"></i>Search <span>⌘K</span></button>
+            <button id="grok" data-act="new"><i data-icon="grok"></i>Grok Bot</button>
+          </header>
+          <nav aria-label="Workspace">
+            <button data-act="agents" data-icon="bot" title="Agents"></button>
+            <button data-act="map" data-icon="grid" title="Factory map" class="active"></button>
+            <button data-act="memory" data-icon="brain" title="Memory"></button>
+            <button data-act="repos" data-icon="library" title="GitHub repos"></button>
+            <button data-act="flows" data-icon="branch" title="Workflows"></button>
+            <div class="fill"></div>
+            <button data-act="board" data-id="4" data-icon="bug" title="Night shift"></button>
+            <button data-act="settings" data-icon="settings" title="Playback settings"></button>
+            <button data-act="about" title="About this demo">
+              <img class="portrait" src="/assets/profile.png" alt="About this demo" />
+            </button>
+          </nav>
+          <main>
+            <section id="map" class="pane" aria-label="Factory map"></section>
+            <section id="board" class="pane" hidden aria-label="Factory board"></section>
+            <div id="shade" hidden></div>
+            <section id="dialog" hidden role="dialog" aria-modal="true"></section>
+          </main>
+          <footer>
+            <span>Unofficial concept. Bot jobs, tasks and counts on screen are examples</span>
+            <div class="fill"></div>
+            <span id="working"></span><span id="waiting"></span>
+          </footer>
+          <svg id="pointer" width="40" height="45" viewBox="0 0 40 45" aria-hidden="true">
+            <path
+              d="M2 2 30 19 16 23 10 36Z"
+              stroke-linejoin="round"
+              stroke="white"
+              stroke-width="2.5"
+              fill="#0a0a0bc4"
+            />
+          </svg>
+        </div>
+      </div>
+    </div>
+    <div id="transport" role="group" aria-label="Demo controls">
+      <button data-act="play" title="Play / pause (Space)"></button>
+      <button data-act="restart" data-icon="replay" title="Replay (R)"></button>
+      <input type="range" min="0" max="28" step=".01" value="0" aria-label="Seek in demo" id="seek" />
+      <output id="time"></output>
+      <button data-act="zoom" data-icon="zoom" title="Zoom / fit (Z)"></button>
+      <button data-act="full" data-icon="full" title="Fullscreen (F)"></button>
+    </div>
+    <script src="/reference/art.js"></script>
+    <script src="/reference/factory.js"></script>
+  </body>
+</html>

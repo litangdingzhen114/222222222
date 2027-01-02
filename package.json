@@ -1,0 +1,42 @@
+{
+  "name": "straw-studio",
+  "version": "1.0.0",
+  "type": "module",
+  "private": true,
+  "engines": {
+    "node": ">=22.12"
+  },
+  "scripts": {
+    "dev": "concurrently -n api,web -c cyan,green \"tsx watch src/server/local-entry.ts\" \"vite\"",
+    "build": "node scripts/ensure-fonts.mjs && tsc --noEmit && vite build",
+    "start": "tsx src/server/local-entry.ts",
+    "test": "tsx --test tests/*.test.ts",
+    "typecheck": "tsc --noEmit",
+    "setup:comfy": "bash scripts/setup-comfy.sh",
+    "comfy": "bash scripts/comfy.sh"
+  },
+  "dependencies": {
+    "@hono/node-server": "^1.14.1",
+    "@xyflow/react": "^12.6.0",
+    "hono": "^4.7.7",
+    "lucide-react": "^0.511.0",
+    "motion": "^12.12.1",
+    "react": "^19.1.0",
+    "react-dom": "^19.1.0",
+    "sharp": "0.35.6",
+    "zod": "^3.24.4",
+    "zustand": "^5.0.4"
+  },
+  "devDependencies": {
+    "@tailwindcss/vite": "^4.1.6",
+    "@types/node": "^22.15.3",
+    "@types/react": "^19.1.2",
+    "@types/react-dom": "^19.1.2",
+    "@vitejs/plugin-react": "^4.4.1",
+    "concurrently": "^9.1.2",
+    "tailwindcss": "^4.1.6",
+    "tsx": "^4.19.3",
+    "typescript": "^5.8.3",
+    "vite": "^6.3.5"
+  }
+}

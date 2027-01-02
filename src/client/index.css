@@ -1,0 +1,263 @@
+@import "tailwindcss";
+
+@font-face {
+  font-family: Inter;
+  src: url('/assets/inter.woff2') format('woff2');
+  font-weight: 100 900;
+  font-display: swap;
+}
+
+@theme {
+  --font-sans: Inter, 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', system-ui, sans-serif;
+  --font-serif: 'Songti SC', 'STSong', 'Noto Serif SC', Georgia, serif;
+  --color-canvas: #0b0d0b;
+  --color-surface: #171717;
+  --color-surface-elevated: #1f1f21;
+  --color-card: #242426;
+  --color-line: #303033;
+  --color-emerald-accent: #82d1af;
+  --color-amber-accent: #f2b476;
+  --color-orange-accent: #ff7e17;
+}
+
+:root {
+  color-scheme: dark;
+  --bg: #0b0d0b;
+  --surface: #171717;
+  --card: #242426;
+  --line: #303033;
+  --green: #82d1af;
+  --amber: #f2b476;
+  --orange: #ff7e17;
+}
+
+html,
+body,
+#root {
+  min-height: 100%;
+  background: var(--bg);
+  color: #f4f4f3;
+  font-family: var(--font-sans);
+  overflow-x: clip;
+}
+
+/* Custom sleek scrollbars */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: #3d3d42 transparent;
+}
+*::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+*::-webkit-scrollbar-track {
+  background: transparent;
+}
+*::-webkit-scrollbar-thumb {
+  background: #3d3d42;
+  border-radius: 999px;
+}
+
+.no-scrollbar {
+  scrollbar-width: none;
+}
+.no-scrollbar::-webkit-scrollbar {
+  display: none;
+}
+
+/* Safe area helpers */
+.pb-safe {
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+.pt-safe {
+  padding-top: env(safe-area-inset-top, 0px);
+}
+
+/* Signature Software Factory sunset-mountain monitor wallpapers */
+.desk-wallpaper {
+  position: relative;
+  overflow: hidden;
+  border-radius: 16px;
+  background: linear-gradient(#396caa, #91a7c6 45%, #ffc895 76%, #625276);
+}
+.desk-wallpaper::before,
+.desk-wallpaper::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+}
+.desk-wallpaper::before {
+  background: linear-gradient(110deg, #7c6889, #434e65);
+  clip-path: polygon(0 61%, 10% 72%, 33% 70%, 69% 55%, 87% 68%, 100% 64%, 100% 100%, 0 100%);
+}
+.desk-wallpaper::after {
+  background: #233033;
+  clip-path: polygon(0 81%, 15% 72%, 39% 82%, 68% 89%, 100% 75%, 100% 100%, 0 100%);
+}
+
+.desk-wallpaper-1 {
+  background: linear-gradient(#4c6456, #e0c8a7 75%, #3f3936);
+}
+.desk-wallpaper-1::before {
+  background: linear-gradient(115deg, #526155, #323c35);
+}
+.desk-wallpaper-1::after {
+  background: #1d2621;
+}
+
+.desk-wallpaper-2 {
+  background: linear-gradient(#765335, #e7b68b 75%, #48372e);
+}
+.desk-wallpaper-2::before {
+  background: linear-gradient(115deg, #694c38, #3d2e24);
+}
+.desk-wallpaper-2::after {
+  background: #261d18;
+}
+
+.desk-wallpaper-3 {
+  background:
+    radial-gradient(circle at 27% 34%, #d3ddff99 0.9px, transparent 1.1px) 0 0 / 68px 46px,
+    radial-gradient(circle at 73% 15%, #b2bfe7aa 0.7px, transparent 1px) 18px 5px / 44px 32px,
+    linear-gradient(#141e4d, #5c4678 52%, #a26e88 78%, #28233d);
+}
+.desk-wallpaper-3::before {
+  background: linear-gradient(115deg, #40325e, #1d183e);
+}
+.desk-wallpaper-3::after {
+  background: #100f21;
+}
+
+/* Sprite crop for default 2x2 hewu.jpg + custom artwork override */
+.straw-sprite-painting,
+.straw-sprite-room {
+  background-image: url('/assets/hewu.jpg');
+  background-size: 201% 201%;
+  background-position: 0 0;
+  background-repeat: no-repeat;
+}
+.straw-sprite-room-0 {
+  background-position: 100% 0;
+}
+.straw-sprite-room-1 {
+  background-position: 0 100%;
+}
+.straw-sprite-room-2 {
+  background-position: 100% 100%;
+}
+
+/* Laser scan beam on verifying / active preview */
+@keyframes straw-scan {
+  0% {
+    top: 4%;
+    opacity: 0.95;
+  }
+  100% {
+    top: 94%;
+    opacity: 0.85;
+  }
+}
+.straw-laser-scan {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 2px;
+  background: linear-gradient(90deg, transparent, #f6d591 20%, #fff2c6 50%, #f6d591 80%, transparent);
+  box-shadow: 0 0 16px 3px rgba(255, 180, 35, 0.72);
+  animation: straw-scan 3.4s ease-in-out infinite alternate;
+  pointer-events: none;
+}
+
+/* Shimmering progress bar for active jobs */
+@keyframes straw-shimmer {
+  0% {
+    background-position: -200% 0;
+  }
+  100% {
+    background-position: 200% 0;
+  }
+}
+.straw-progress-shimmer {
+  background: linear-gradient(90deg, #ff7e17 0%, #ffd089 45%, #82d1af 100%);
+  background-size: 200% 100%;
+  animation: straw-shimmer 2.1s linear infinite;
+}
+
+/* Storyboard sweeping playhead */
+@keyframes straw-playhead {
+  0% {
+    left: 2%;
+  }
+  100% {
+    left: 97%;
+  }
+}
+.straw-playhead {
+  animation: straw-playhead var(--playhead-duration, 12s) linear infinite;
+}
+
+/* Flowing glowing edge dots for React Flow */
+@keyframes straw-edge-flow {
+  from {
+    stroke-dashoffset: 24;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+.react-flow__edge.animated path {
+  stroke-dasharray: 6 6;
+  animation: straw-edge-flow 0.7s linear infinite;
+}
+
+/* Agent working halo pulse */
+@keyframes agent-halo {
+  0%, 100% {
+    box-shadow: 0 0 0 0 rgba(130, 209, 175, 0.42);
+  }
+  50% {
+    box-shadow: 0 0 0 6px rgba(130, 209, 175, 0);
+  }
+}
+.agent-active-halo {
+  animation: agent-halo 2.2s ease-out infinite;
+}
+
+/* Subtle floating live agent pointer badge on work monitor */
+@keyframes cursor-glide {
+  0%, 100% {
+    transform: translate3d(0, 0, 0);
+  }
+  33% {
+    transform: translate3d(10px, -6px, 0);
+  }
+  66% {
+    transform: translate3d(-6px, 5px, 0);
+  }
+}
+.monitor-agent-tag {
+  animation: cursor-glide 5.5s ease-in-out infinite;
+}
+
+/* React Flow dark theme adjustments */
+.react-flow {
+  --xy-background-color: #0e100f;
+  --xy-controls-button-background-color: #1f1f22;
+  --xy-controls-button-background-color-hover: #2d2d32;
+  --xy-controls-button-color: #d6d6d8;
+  --xy-controls-button-border-color: #343439;
+  --xy-minimap-background-color: #151618;
+  --xy-edge-stroke-default: #52525b;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .straw-laser-scan,
+  .straw-progress-shimmer,
+  .straw-playhead,
+  .agent-active-halo,
+  .monitor-agent-tag,
+  .react-flow__edge.animated path {
+    animation: none !important;
+  }
+}
