@@ -22,7 +22,8 @@ import {
 } from 'lucide-react';
 import { AnimatePresence, motion } from 'motion/react';
 import type { ReactNode } from 'react';
-import { MEMBERS, STUDIO_RULES, workerIndexForJob } from '../../../shared/constants.ts';
+import { canAutoSchedule } from '../../../shared/dag.ts';
+import { MEMBERS, workerIndexForJob } from '../../../shared/constants.ts';
 import type { ArtworkState, ComfyHealth, Job, StudioRuntimeMode } from '../../../shared/types.ts';
 import type { ModalId, WorkspaceView } from '../../store/useStudioStore.ts';
 import { AgentBot } from '../icons/AgentBot.tsx';
@@ -60,11 +61,13 @@ export function AppShell({
   onSelectJob,
   children,
 }: AppShellProps) {
+  if (activeView === 'board') return <>{children}</>;
   const reviewCount = jobs.filter((j) => j.lane === 3).length;
   const approvedCount = jobs.filter((j) => j.lane === 4).length;
   const workingCount = jobs.filter((j) => j.lane === 1 || j.lane === 2).length;
-  const readyCount = jobs.filter((j) => j.lane === 0 && (j.blockedBy?.length ?? 0) === 0).length;
+  const readyCount = jobs.filter((j) => canAutoSchedule(j) && (j.blockedBy?.length ?? 0) === 0).length;
 
+  const blocked = jobs.filter(j=>j.lane===0&&j.blockedBy?.length);
   const engineOnline = mode === 'vercel-cloud' ? true : Boolean(comfy?.online);
   const engineLabel =
     mode === 'vercel-cloud'
@@ -104,34 +107,21 @@ export function AppShell({
         </div>
       </button>
 
-      {/* Current round goal */}
       <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#9a9aa2]">
-          <Target className="h-3.5 w-3.5 text-[#f2b476]" />
-          <span>本轮目标</span>
+        <div className="flex items-center gap-1.5 text-xs font-semibold text-[#9a9aa2]">
+          <Target className="h-3.5 w-3.5" />制作进度
+          <span className="ml-auto font-mono font-normal">{approvedCount} / {jobs.length} 已采用</span>
         </div>
-        <p className="rounded-xl border border-[#2a2a2e] bg-[#18181b] p-3 text-xs leading-relaxed text-[#d4d4d8]">
-          围绕「{artwork.title}」产出 1:1 电商主图、三组实景挂画、详情页长图与 9:16 分镜短视频，像素级锁死原作画芯。
-        </p>
-      </div>
-
-      {/* 3 Studio Rules */}
-      <div className="space-y-2">
-        <div className="flex items-center gap-1.5 text-xs font-semibold tracking-wide text-[#9a9aa2]">
-          <ShieldCheck className="h-3.5 w-3.5 text-[#82d1af]" />
-          <span>创作铁律</span>
+        <div className="grid grid-cols-2 gap-1.5 text-xs text-zinc-300">
+          <button onClick={() => {onToggleSidebar(false);onChangeView('kanban');}}
+            className="rounded border border-white/10 px-2 py-2 text-left hover:bg-white/5">看板　{jobs.length}</button>
+          <button onClick={() => {onToggleSidebar(false);onOpenModal('review');}}
+            className="rounded border border-white/10 px-2 py-2 text-left hover:bg-white/5">待审　{reviewCount}</button>
         </div>
-        <ul className="space-y-1.5">
-          {STUDIO_RULES.map((rule) => (
-            <li
-              key={rule}
-              className="flex items-center gap-2 rounded-lg bg-white/[0.03] px-2.5 py-1.5 text-xs text-[#cfcfd4]"
-            >
-              <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#82d1af]" />
-              <span>{rule}</span>
-            </li>
-          ))}
-        </ul>
+        {blocked.map(j=><button type="button" key={j.id} className="block w-full truncate text-left text-xs text-amber-200/80 hover:underline"
+          onClick={()=>{onToggleSidebar(false);onSelectJob(j.id);}}>
+          #{j.id}　等待 #{j.blockedBy?.join('、#')}
+        </button>)}
       </div>
 
       {/* 7 Agent team roster with live working status */}
@@ -149,16 +139,17 @@ export function AppShell({
             const activeJob = jobs.find(
               (j) => (j.lane === 1 || j.lane === 2) && workerIndexForJob(j) === member.index,
             );
-            const assignedCount = jobs.filter((j) => workerIndexForJob(j) === member.index).length;
+            const assigned = jobs.filter((j) => workerIndexForJob(j) === member.index);
+            const assignedCount = assigned.length;
+            const linkedJob = activeJob ?? assigned[0];
             return (
               <button
                 key={member.index}
                 type="button"
                 onClick={() => {
-                  if (activeJob) {
-                    onToggleSidebar(false);
-                    onSelectJob(activeJob.id);
-                  }
+                  onToggleSidebar(false);
+                  if (linkedJob) onSelectJob(linkedJob.id);
+                  else onChangeView('crew',false);
                 }}
                 className={`flex w-full items-center gap-2.5 rounded-xl px-2 py-1.5 text-left transition ${
                   activeJob
@@ -207,18 +198,11 @@ export function AppShell({
     <div className="flex min-h-dvh flex-col bg-[#0b0d0b] text-[#f4f4f3]">
       {/* Top Header */}
       <header className="sticky top-0 z-30 flex h-[54px] shrink-0 items-center gap-2 border-b border-[#242428] bg-[#0e100f]/92 px-3 backdrop-blur-md md:h-[58px] md:gap-3 md:px-4">
-        {/* macOS traffic lights (desktop only) */}
-        <div className="hidden items-center gap-1.5 xl:flex" aria-hidden="true">
-          <i className="h-3 w-3 rounded-full bg-[#fc5c50]" />
-          <i className="h-3 w-3 rounded-full bg-[#ffbe2f]" />
-          <i className="h-3 w-3 rounded-full bg-[#26c840]" />
-        </div>
-
         {/* Tablet sidebar drawer trigger */}
         <button
           type="button"
           onClick={() => onToggleSidebar(!sidebarOpen)}
-          aria-label="展开团队与目标"
+          aria-label="展开团队与制作进度"
           className="hidden h-9 w-9 items-center justify-center rounded-xl border border-[#2d2d32] bg-[#18181b] text-[#d4d4d8] hover:border-[#4b4b52] md:inline-flex xl:hidden"
         >
           <Menu className="h-4 w-4" />
@@ -260,10 +244,10 @@ export function AppShell({
         <div className="ml-2 hidden shrink-0 items-center rounded-xl border border-[#28282c] bg-[#141416] p-1 md:flex">
           {(
             [
-              { key: 'board', shortLabel: '看板', label: '看板与窗口', icon: FolderKanban, active: activeView === 'board' || activeView === 'desks', onClick: () => onChangeView('board') },
-              { key: 'crew', shortLabel: '协作', label: '协作现场', icon: Radio, active: activeView === 'crew' && !crewPaint, onClick: () => onChangeView('crew', undefined, false) },
+              { key: 'board', shortLabel: '制作台', label: '制作台', icon: FolderKanban, active: false, onClick: () => onChangeView('board') },
+              { key: 'crew', shortLabel: '协作', label: '协作现场', icon: Radio, active: activeView === 'crew' && !crewPaint, onClick: () => onChangeView('crew', false, false) },
               { key: 'paint', shortLabel: '共绘', label: '矢量共绘', icon: PenTool, active: activeView === 'crew' && crewPaint, onClick: () => onChangeView('crew', true, true) },
-              { key: 'dag', shortLabel: '编排', label: '制作总览 DAG', icon: GitBranch, active: activeView === 'dag', onClick: () => onChangeView('dag') },
+              { key: 'dag', shortLabel: '编排', label: '流程编排', icon: GitBranch, active: activeView === 'dag', onClick: () => onChangeView('dag') },
             ] as const
           ).map(({ key, shortLabel, label, icon: Icon, active, onClick }) => (
               <button
@@ -307,6 +291,7 @@ export function AppShell({
         {/* Dispatch pending (md+) */}
         <button
           type="button"
+          title={mode==='local'?'开启自动调度并提交就绪任务':'批量提交就绪任务'}
           onClick={onRunPending}
           className="hidden h-9 shrink-0 items-center gap-1.5 whitespace-nowrap rounded-xl border border-[#3a6c52] bg-[#1b2e24] px-2.5 text-xs font-semibold text-[#82d1af] transition hover:bg-[#223b2e] md:inline-flex lg:px-3"
         >
@@ -355,10 +340,10 @@ export function AppShell({
         >
           {(
             [
-              { id: 'board', label: '任务看板', icon: LayoutGrid, active: activeView === 'board' || activeView === 'desks', onClick: () => onChangeView('board') },
-              { id: 'crew', label: '协作现场', icon: Radio, active: activeView === 'crew' && !crewPaint, onClick: () => onChangeView('crew', undefined, false) },
+              { id: 'board', label: '制作台', icon: LayoutGrid, active: false, onClick: () => onChangeView('board') },
+              { id: 'crew', label: '协作现场', icon: Radio, active: activeView === 'crew' && !crewPaint, onClick: () => onChangeView('crew', false, false) },
               { id: 'paint', label: '矢量共绘', icon: PenTool, active: activeView === 'crew' && crewPaint, onClick: () => onChangeView('crew', true, true) },
-              { id: 'dag', label: '制作总览 DAG', icon: GitBranch, active: activeView === 'dag', onClick: () => onChangeView('dag') },
+              { id: 'dag', label: '流程编排', icon: GitBranch, active: activeView === 'dag', onClick: () => onChangeView('dag') },
               { id: 'artwork', label: '作品档案与画芯', icon: ImageIcon, active: false, onClick: () => onOpenModal('artwork') },
               { id: 'review', label: '待审核队列', icon: CheckSquare, active: false, badge: reviewCount, onClick: () => onOpenModal('review') },
             ] as const
@@ -429,7 +414,7 @@ export function AppShell({
                 className="relative z-10 flex h-full w-[300px] max-w-[85vw] flex-col border-r border-[#2c2c32] bg-[#141517] shadow-2xl"
               >
                 <div className="flex h-13 items-center justify-between border-b border-[#26262a] px-4">
-                  <span className="text-sm font-semibold text-white">团队与本轮目标</span>
+                  <span className="text-sm font-semibold text-white">团队与制作进度</span>
                   <button
                     type="button"
                     onClick={() => onToggleSidebar(false)}
@@ -486,9 +471,9 @@ export function AppShell({
       >
         {(
           [
-            { id: 'board', label: '看板', icon: LayoutGrid, active: activeView === 'board', onClick: () => onChangeView('board') },
+            { id: 'board', label: '制作台', icon: LayoutGrid, active: false, onClick: () => onChangeView('board') },
             { id: 'desks', label: '窗口', icon: Monitor, active: activeView === 'desks', onClick: () => onChangeView('desks') },
-            { id: 'crew', label: '协作', icon: Radio, active: activeView === 'crew', onClick: () => onChangeView('crew') },
+            { id: 'crew', label: '协作', icon: Radio, active: activeView === 'crew', onClick: () => onChangeView('crew',false) },
             { id: 'dag', label: '编排', icon: GitBranch, active: activeView === 'dag', onClick: () => onChangeView('dag') },
             { id: 'more', label: '更多', icon: MoreHorizontal, active: false, badge: reviewCount, onClick: () => onOpenModal('more') },
           ] as const

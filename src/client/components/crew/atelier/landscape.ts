@@ -44,27 +44,19 @@ export function guide(d:Drawing){
       'M307 375L272 408L210 448L159 468 M336 375L287 407L216 482L182 503','M296 338Q370 311 419 248 M264 381Q361 336 397 322'],
     blades.slice(0,9).map(leafCenter),water.slice(0,6),
   ];
+  // Establish the direction of the feather shafts before committing fills.
+  sequence(10,(t,i)=>{
+    sketch[1].push('M'+xy([433-80*t,151+103*t])+'Q'+xy([373-20*t,92+135*t])+' '+xy([506-204*Math.sin(t*1.58),13+210*t*t]));
+    sketch[2].push('M'+xy([204+121*t,215+71*t])+'Q'+xy([134+102*t,246+64*t])+' '+xy([58+228*t*t,169+173*t]));
+    sketch[4].push('M'+xy([444-42*t,251+48*t])+'Q'+xy([353,284+64*t])+' '+xy([232+i*8,357+37*t]));
+  });
   // Stage 1: Red action axis draws first (0.04..0.65), then blue geometric proportion cages, then pencil contours
   for(let i=0;i<7;i++){
     const t0=i===0?0.02:0.28+0.11*i;
     d.batch(i,80,t0,2.05+0.06*i,'结构约束','GUIDE',frame[i].map((p,j)=>[ink(p,j===0?'#D94B43':'#3B8AA8',j===0?1.45:1.12,.9)]),'guide');
-    d.batch(i,81,2.14+0.06*i,5.32-(i%3)*0.12,'轮廓草图','PEN',sketch[i].map(p=>[ink(p,'#253136',1.34,.84),ink(p,'#7E8177',.5,.28)]),'draft');
+    d.batch(i,81,2.14+0.06*i,5.32-(i%3)*0.12,'轮廓草图','PEN',sketch[i].map(p=>[ink(p,'#253136',1.23,.79)]),'draft');
   }
 
-  // Stage 2B (9.15s..11.32s): Observe & Correct pass — vector verification arcs, negative-space brackets & tangent fixes
-  const checks:[string,string[]][]=[
-    ['日轮外缘切线校对',[circle(260,161,129),'M134 161H150M370 161H386M260 35V51']],
-    ['远翼根部镂空修正',[circle(372,186,28),'M330 232Q376 150 448 84']],
-    ['近翼羽缘负空间校对',[circle(220,258,32),'M92 212Q196 226 322 288']],
-    ['鹤颈反曲线与喙尖校准',[circle(524,148,26),'M458 248C496 232 490 168 538 144L598 125']],
-    ['胸腹轮廓与尾羽收束',[circle(342,334,30),'M234 388Q338 354 446 272']],
-    ['芦苇负空间与穿插校对',[circle(98,426,28),'M18 524Q66 394 148 356']],
-    ['水波流线水平度校对',[circle(414,548,30),'M72 562Q294 590 612 544']],
-  ];
-  checks.forEach(([title,paths],i)=>{
-    d.batch(i,84,9.18+i*0.1,11.18+i*0.02,title,'VERIFY',
-      paths.map((p,j)=>[ink(p,j===0?'#F0645A':'#56E0D0',j===0?1.3:1.15,.9)]),'check');
-  });
 }
 
 export function landscape(d:Drawing){

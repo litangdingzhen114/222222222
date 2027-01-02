@@ -1,5 +1,6 @@
+import { previousProof } from '../../shared/revision.ts';
 import { create } from 'zustand';
-import { computeDepStatus, wouldCreateCycle } from '../../shared/dag.ts';
+import { canAutoSchedule, computeDepStatus, wouldCreateCycle } from '../../shared/dag.ts';
 import type {
   ArtworkState,
   ComfyHealth,
@@ -14,7 +15,7 @@ import type {
 import * as api from '../api/client.ts';
 import { clearCloudState, loadCloudState, prepareArtworkUpload, saveCloudState } from './cloudDb.ts';
 
-export type WorkspaceView = 'board' | 'desks' | 'dag' | 'crew';
+export type WorkspaceView = 'kanban' | 'board' | 'desks' | 'dag' | 'crew';
 export type ModalId =
   | null
   | 'new-job'
@@ -158,9 +159,7 @@ export const useStudioStore = create<StudioStore>((set, get) => {
     if (s.autoSchedule) {
       for (const job of s.jobs) {
         if (
-          job.lane === 0 &&
-          job.status !== 'failed' &&
-          job.status !== 'cancelled' &&
+          canAutoSchedule(job) &&
           (job.blockedBy?.length ?? 0) === 0 &&
           !cloudActiveRuns.has(job.id) &&
           !cloudQueue.includes(job.id)
@@ -170,10 +169,18 @@ export const useStudioStore = create<StudioStore>((set, get) => {
       }
     }
 
+    // Reflect pending cloud slots in the public queue just like the local scheduler.
+    if (cloudQueue.some(id=>s.jobs.find(job=>job.id===id)?.status!=='queued')) {
+      set(st=>({jobs:st.jobs.map(j=>cloudQueue.includes(j.id)?{...j,status:'queued',nodeLabel:'排队中'}:j)}));
+    }
     while (cloudActiveRuns.size < MAX_CONCURRENCY && cloudQueue.length > 0) {
       const nextId = cloudQueue.shift()!;
       const cur = get().jobs.find((j) => j.id === nextId);
-      if (!cur || cur.lane >= 3 || (cur.blockedBy?.length ?? 0) > 0) continue;
+      if (!cur || cur.lane >= 3) continue;
+      if (cur.blockedBy?.length) {
+        set(st=>({jobs:st.jobs.map(j=>j.id===nextId?{...j,status:'idle',nodeLabel:'等待前置'}:j)}));
+        continue;
+      }
       void executeCloudJob(nextId);
     }
   };
@@ -197,27 +204,12 @@ export const useStudioStore = create<StudioStore>((set, get) => {
 
     setJobFields({
       lane: 1,
-      progress: 14,
+      progress: 0,
       status: 'running',
-      nodeLabel: '准备画芯与装裱节点…',
+      nodeLabel: '已提交云端渲染，等待结果',
       error: null,
       queued: false,
     });
-
-    // Smooth visual progress ticker (0..100 scale) while Vercel Serverless renders
-    let tickVal = 16;
-    const ticker = setInterval(() => {
-      if (isStale()) {
-        clearInterval(ticker);
-        return;
-      }
-      tickVal = Math.min(84, tickVal + 8);
-      setJobFields({
-        lane: tickVal > 68 ? 2 : 1,
-        progress: tickVal,
-        nodeLabel: tickVal > 68 ? '像素级画芯保真校验中…' : '云端工作流合成节点执行中…',
-      });
-    }, 320);
 
     try {
       const stateNow = get();
@@ -248,7 +240,6 @@ export const useStudioStore = create<StudioStore>((set, get) => {
         ac.signal,
       );
 
-      clearInterval(ticker);
       if (isStale()) return;
       setJobFields({
         lane: 3,
@@ -257,6 +248,7 @@ export const useStudioStore = create<StudioStore>((set, get) => {
         nodeLabel: result.qa.passed
           ? `保真 ${result.qa.fidelityScore} 分 · 待审核`
           : `保真警告 (${result.qa.fidelityScore} 分)`,
+        previousProof: previousProof(job,result.artifact),
         artifact: result.artifact,
         coreRoi: result.coreRoi,
         qa: result.qa,
@@ -267,7 +259,6 @@ export const useStudioStore = create<StudioStore>((set, get) => {
       persistCloud();
       get().showToast(`「${job.title}」已完成生成，进入待审核`, 'success');
     } catch (err) {
-      clearInterval(ticker);
       if (isStale()) return;
       const message = err instanceof Error ? err.message : '云端渲染失败';
       setJobFields({
@@ -297,7 +288,10 @@ export const useStudioStore = create<StudioStore>((set, get) => {
     artwork: DEFAULT_ARTWORK,
     jobs: [],
     comfy: null,
-    activeView: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('view') === 'crew' ? 'crew' : 'board',
+    activeView: (() => {
+      const view = typeof window === 'undefined' ? null : new URLSearchParams(location.search).get('view');
+      return view === 'crew' || view === 'kanban' || view === 'desks' || view === 'dag' ? view : 'board';
+    })(),
     crewDemo: typeof window !== 'undefined' && ['demo','paint'].some(key=>new URLSearchParams(window.location.search).get(key)==='1'),
     crewPaint: typeof window !== 'undefined' && new URLSearchParams(window.location.search).get('paint') === '1',
     filterKind: null,
@@ -314,8 +308,12 @@ export const useStudioStore = create<StudioStore>((set, get) => {
       const crewDemo = activeView === 'crew' && (crewPaint || (demo ?? !get().jobs.some(j => j.lane === 1 || j.lane === 2 || j.status === 'queued')));
       if (typeof window !== 'undefined') {
         const url = new URL(window.location.href);
-        if (activeView === 'crew') url.searchParams.set('view', 'crew');
-        else if (url.searchParams.get('view') === 'crew') url.searchParams.delete('view');
+        if (activeView === 'board') url.searchParams.delete('view');
+        else url.searchParams.set('view',activeView);
+        if (activeView !== 'board') {
+          url.searchParams.delete('job');
+          url.searchParams.delete('peers');
+        }
         if (activeView !== 'crew') {
           url.searchParams.delete('follow');
           url.searchParams.delete('wide');
@@ -352,8 +350,8 @@ export const useStudioStore = create<StudioStore>((set, get) => {
           const cached = await loadCloudState();
           const hydratedJobs = cached?.jobs?.length
             ? cached.jobs.map((j) =>
-                j.lane === 1 || j.lane === 2
-                  ? { ...j, lane: 0 as JobLane, progress: 0, status: 'idle', nodeLabel: '等待重新执行' }
+                j.lane === 1 || j.lane === 2 || j.status === 'queued'
+                  ? { ...j, queued:false, lane: 0 as JobLane, progress: 0, status: 'idle', nodeLabel: '等待重新执行' }
                   : j,
               )
             : remote.jobs;
@@ -531,7 +529,7 @@ export const useStudioStore = create<StudioStore>((set, get) => {
         const nextJob: Job = {
           ...target,
           ...patch,
-          ...(kindChanged ? { artifact: null, qa: null, coreRoi: null } : {}),
+          ...(kindChanged ? { previousProof: null, artifact: null, qa: null, coreRoi: null } : {}),
           ...(target.lane === 4 && paramChanged
             ? { lane: 3 as JobLane, status: 'modified_needs_review', approvedAt: null }
             : {}),
@@ -642,6 +640,7 @@ export const useStudioStore = create<StudioStore>((set, get) => {
         }));
         persistCloud();
         get().showToast(`已取消任务 #${id}`, 'info');
+        pumpCloudQueue();
       } catch (err) {
         get().showToast(err instanceof Error ? err.message : '取消失败', 'error');
       }
@@ -779,7 +778,7 @@ export const useStudioStore = create<StudioStore>((set, get) => {
           return;
         }
         const ready = s.jobs.filter(
-          (j) => j.lane === 0 && (j.blockedBy?.length ?? 0) === 0 && !cloudActiveRuns.has(j.id),
+          (j) => canAutoSchedule(j) && !j.blockedBy?.length && !cloudActiveRuns.has(j.id) && !cloudQueue.includes(j.id),
         );
         if (ready.length === 0) {
           get().showToast('当前没有可立即调度的待制作任务', 'info');

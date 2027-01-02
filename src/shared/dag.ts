@@ -1,4 +1,4 @@
-import type { DepStatus } from './types.js';
+import type { DepStatus, Job } from './types.js';
 
 export interface DagJobNode {
   id: number;
@@ -99,4 +99,9 @@ export function computeTopologicalDepths(jobs: readonly DagJobNode[]): Map<numbe
     depthOf(j.id);
   }
   return memo;
+}
+
+// Manual retries can include failed jobs. Automatic batches require an idle, unqueued job.
+export function canAutoSchedule(job: Pick<Job, 'status' | 'lane' | 'queued'>): boolean {
+  return job.lane === 0 && !job.queued && !['queued','failed','cancelled','error'].includes(job.status);
 }

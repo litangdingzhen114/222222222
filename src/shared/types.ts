@@ -112,6 +112,7 @@ export interface Job {
   nodeLabel?: string;
   error?: string | null;
   artifact?: JobArtifact | null;
+  previousProof?: { url:string; runCount:number } | null;
   coreRoi?: CoreRoi | null;
   qa?: QaReport | null;
   lastRun?: WorkflowRun | null;

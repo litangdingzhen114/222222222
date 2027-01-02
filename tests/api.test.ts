@@ -175,7 +175,7 @@ test('Live local ComfyUI v0.50.0 executes all 5 workflows via TypeScript orchest
       const deadline = Date.now() + timeout;
       while (Date.now() < deadline) {
         const j = orch.getJob(id)!;
-        if (j.status === 'error') throw new Error(`Job #${id} failed: ${j.error}`);
+        if (j.status === 'error' || j.status === 'failed') throw new Error(`Job #${id} failed: ${j.error}`);
         if (j.lane === 3) return j;
         await new Promise((r) => setTimeout(r, 150));
       }
@@ -186,9 +186,23 @@ test('Live local ComfyUI v0.50.0 executes all 5 workflows via TypeScript orchest
       await orch.enqueueJob(id);
       const done = await waitReady(id);
       assert.ok(done.artifact?.path);
+      if (id === 1002) {
+        assert.ok(done.coreRoi?.width);
+        assert.deepEqual(orch.getPublicJob(done).coreRoi, done.coreRoi);
+      }
       assert.ok((await stat(done.artifact.path)).size > 10000);
       assert.ok((done.qa?.fidelityScore ?? 0) >= 94);
       if (id === 1004) assert.equal(done.artifact.type, 'video');
     }
+
+    const before = orch.getJob(1002)!.artifact!.url;
+    await orch.updateJob(1002,{size:42});
+    await orch.enqueueJob(1002);
+    const rerun = await waitReady(1002);
+    assert.notEqual(rerun.artifact?.url,before);
+    await orch.waitForIdle();
+    const restored=new StudioOrchestrator({comfy,dataDir:dir});
+    await restored.init();
+    assert.deepEqual(restored.getJob(1002)?.previousProof, {url:before,runCount:1});
   });
 });

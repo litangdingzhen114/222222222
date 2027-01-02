@@ -689,12 +689,14 @@ export function getCloudInitialState(comfyHealth: ComfyHealth | null = null): St
       status: 'approved',
       nodeLabel: '画芯保真 96.51% · 尺寸 1024×1024 · 色偏 0.04',
       artifact: { type: 'image', filename: 'sample-1001.jpg', url: '/assets/samples/sample-1001.jpg', width: 1024, height: 1024, preset: 'studio', frameStyle: 'walnut' },
-      qa: { passed: true, fidelityScore: 96.51, meanAbsError: 8.9, psnr: 24.4, colorShift: 0.04, dimensions: '1024×1024', summary: '画芯保真 96.51% · 尺寸 1024×1024 · 色偏 0.04' },
+      coreRoi: { left: 192, top: 200, width: 640, height: 640 },
+      qa: { passed: true, fidelityScore: 96.51, meanAbsError: 8.9, psnr: 24.4, colorShift: 0.04, dimensions: '1024×1024', summary: '画芯保真 96.51% · 尺寸 1024×1024 · 色偏 0.04', checkedAt: now },
       lastRun: {
         promptId: 'comfy-0500-main1001',
         workflowName: 'main-image-studio',
         nodeCount: 8,
         elapsedMs: 1120,
+        finishedAt: now,
         graph: {
           '1': { class_type: 'LoadImage', inputs: { image: 'studio_backdrop.png' } },
           '2': { class_type: 'LoadImage', inputs: { image: 'cast_shadow.png' } },
@@ -735,12 +737,14 @@ export function getCloudInitialState(comfyHealth: ComfyHealth | null = null): St
       status: 'awaiting_review',
       nodeLabel: '画芯保真 99.57% · 尺寸 1024×1024 · 色偏 0.06',
       artifact: { type: 'image', filename: 'sample-1002.jpg', url: '/assets/samples/sample-1002.jpg', width: 1024, height: 1024, room: 2, roomName: '奶油客厅', size: 50, frameStyle: 'walnut' },
-      qa: { passed: true, fidelityScore: 99.57, meanAbsError: 1.1, psnr: 42.7, colorShift: 0.06, dimensions: '1024×1024', summary: '画芯保真 99.57% · 尺寸 1024×1024 · 色偏 0.06' },
+      coreRoi: { left: 287, top: 225, width: 410, height: 410 },
+      qa: { passed: true, fidelityScore: 99.57, meanAbsError: 1.1, psnr: 42.7, colorShift: 0.06, dimensions: '1024×1024', summary: '画芯保真 99.57% · 尺寸 1024×1024 · 色偏 0.06', checkedAt: now },
       lastRun: {
         promptId: 'comfy-0500-scene1002',
         workflowName: 'scene-composite',
         nodeCount: 9,
         elapsedMs: 1446,
+        finishedAt: now,
         graph: {
           '1': { class_type: 'LoadImage', inputs: { image: 'room_2.png' } },
           '2': { class_type: 'ImageScale', inputs: { image: ['1', 0], width: 1024, height: 1024 } },
@@ -782,12 +786,14 @@ export function getCloudInitialState(comfyHealth: ComfyHealth | null = null): St
       status: 'awaiting_review',
       nodeLabel: '画芯保真 99.88% · 尺寸 1080×1350 · 色偏 0.01',
       artifact: { type: 'image', filename: 'sample-1003.jpg', url: '/assets/samples/sample-1003.jpg', width: 1080, height: 1350, callout: '麦秆为羽' },
-      qa: { passed: true, fidelityScore: 99.88, meanAbsError: 0.3, psnr: 51.2, colorShift: 0.01, dimensions: '1080×1350', summary: '画芯保真 99.88% · 尺寸 1080×1350 · 色偏 0.01' },
+      coreRoi: { left: 240, top: 218, width: 600, height: 600 },
+      qa: { passed: true, fidelityScore: 99.88, meanAbsError: 0.3, psnr: 51.2, colorShift: 0.01, dimensions: '1080×1350', summary: '画芯保真 99.88% · 尺寸 1080×1350 · 色偏 0.01', checkedAt: now },
       lastRun: {
         promptId: 'comfy-0500-detail1003',
         workflowName: 'detail-poster',
         nodeCount: 9,
         elapsedMs: 1210,
+        finishedAt: now,
         graph: {
           '1': { class_type: 'LoadImage', inputs: { image: 'detail_poster_base.png' } },
           '2': { class_type: 'LoadImage', inputs: { image: 'painting_core.png' } },
@@ -829,12 +835,13 @@ export function getCloudInitialState(comfyHealth: ComfyHealth | null = null): St
       status: 'awaiting_review',
       nodeLabel: '画芯保真 97.96% · MP4 15s (720×1280)',
       artifact: { type: 'video', filename: 'sample-1004.mp4', url: '/assets/samples/sample-1004.mp4', posterUrl: '/assets/samples/sample-1004-poster.jpg', width: 720, height: 1280, duration: 15, room: 2, roomName: '奶油客厅' },
-      qa: { passed: true, fidelityScore: 97.96, meanAbsError: 5.2, psnr: 28.0, colorShift: 0.02, dimensions: '720×1280', summary: '画芯保真 97.96% · 15s 竖屏 MP4 · 色偏 0.02' },
+      qa: { passed: true, fidelityScore: 97.96, meanAbsError: 5.2, psnr: 28.0, colorShift: 0.02, dimensions: '720×1280', summary: '画芯保真 97.96% · 15s 竖屏 MP4 · 色偏 0.02', checkedAt: now },
       lastRun: {
         promptId: 'comfy-0500-video1004',
         workflowName: 'video-storyboard-mp4',
         nodeCount: 10,
         elapsedMs: 3990,
+        finishedAt: now,
         graph: {
           '1': { class_type: 'LoadImage', inputs: { image: 'studio_bg.png' } },
           '5': { class_type: 'LoadImage', inputs: { image: 'framed_painting.png' } },
@@ -874,12 +881,13 @@ export function getCloudInitialState(comfyHealth: ComfyHealth | null = null): St
       status: 'awaiting_review',
       nodeLabel: '画芯保真 96.51% · PSNR 24.4dB · 通过',
       artifact: { type: 'image', filename: 'sample-1005.jpg', url: '/assets/samples/sample-1005.jpg', width: 1260, height: 520 },
-      qa: { passed: true, fidelityScore: 96.51, meanAbsError: 8.9, psnr: 24.4, colorShift: 0.04, dimensions: '1260×520', summary: '画芯保真 96.51% · 三联差异对比通过' },
+      qa: { passed: true, fidelityScore: 96.51, meanAbsError: 8.9, psnr: 24.4, colorShift: 0.04, dimensions: '1260×520', summary: '画芯保真 96.51% · 三联差异对比通过', checkedAt: now },
       lastRun: {
         promptId: 'comfy-0500-qa1005',
         workflowName: 'fidelity-qa-sheet',
         nodeCount: 10,
         elapsedMs: 920,
+        finishedAt: now,
         graph: {
           '1': { class_type: 'LoadImage', inputs: { image: 'qa_sheet_base.png' } },
           '2': { class_type: 'LoadImage', inputs: { image: 'painting_core.png' } },

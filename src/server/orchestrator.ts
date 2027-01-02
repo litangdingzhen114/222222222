@@ -1,9 +1,10 @@
+import { previousProof } from '../shared/revision.js';
 import { EventEmitter } from 'node:events';
 import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import sharp from 'sharp';
 import { SUGGESTIONS } from '../shared/constants.js';
-import { computeDepStatus, wouldCreateCycle } from '../shared/dag.js';
+import { canAutoSchedule, computeDepStatus, wouldCreateCycle } from '../shared/dag.js';
 import type { CreateJobInput, UpdateJobInput } from '../shared/schemas.js';
 import type {
   ArtworkState,
@@ -144,7 +145,7 @@ export class StudioOrchestrator extends EventEmitter {
     await this.loadState();
     let recovered = false;
     for (const job of this.state.jobs) {
-      if (job.lane === 1 || job.lane === 2) {
+      if (job.lane === 1 || job.lane === 2 || job.status === 'queued') {
         job.lane = 0;
         job.progress = 0;
         job.status = 'idle';
@@ -197,9 +198,8 @@ export class StudioOrchestrator extends EventEmitter {
 
   getPublicJob(job: Job): Job {
     const { depStatus, blockedBy } = computeDepStatus(this.state.jobs, job.id);
-    const { coreRoi: _omitRoi, ...rest } = job;
     return {
-      ...rest,
+      ...job,
       depStatus,
       blockedBy,
       queued: this.manualQueue.includes(job.id),
@@ -312,6 +312,7 @@ export class StudioOrchestrator extends EventEmitter {
     if (patch.kind !== undefined && patch.kind !== job.kind) {
       job.kind = patch.kind as JobKind;
       job.artifact = null;
+      job.previousProof = null;
       job.qa = null;
       job.coreRoi = null;
       paramsChanged = true;
@@ -465,9 +466,7 @@ export class StudioOrchestrator extends EventEmitter {
     const readyIds = this.state.jobs
       .filter(
         (j) =>
-          j.lane === 0 &&
-          j.status !== 'failed' &&
-          j.status !== 'cancelled' &&
+          canAutoSchedule(j) &&
           !this.runningJobs.has(j.id) &&
           this.areDependenciesSatisfied(j),
       )
@@ -553,10 +552,7 @@ export class StudioOrchestrator extends EventEmitter {
         nextJob =
           this.state.jobs.find(
             (j) =>
-              j.lane === 0 &&
-              j.status !== 'failed' &&
-              j.status !== 'error' &&
-              j.status !== 'cancelled' &&
+              canAutoSchedule(j) &&
               !this.runningJobs.has(j.id) &&
               this.areDependenciesSatisfied(j),
           ) ?? null;
@@ -627,7 +623,9 @@ export class StudioOrchestrator extends EventEmitter {
         job.progress = 28;
         job.status = 'verifying';
         job.nodeLabel = '素材质检 · 核对画芯原作保真度';
+        job.previousProof = previousProof(job,result.artifact);
         job.artifact = result.artifact;
+        job.qa = null;
         job.coreRoi = result.coreRoi || null;
         job.lastRun = {
           promptId: result.promptId,

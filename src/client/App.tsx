@@ -1,5 +1,6 @@
 import { AnimatePresence, motion } from 'motion/react';
 import { lazy, Suspense, useEffect } from 'react';
+import { ProductionDesk } from './components/production/ProductionDesk.tsx';
 import { KanbanBoard } from './components/board/KanbanBoard.tsx';
 import { CrewStrip, useExchanges } from './components/crew/CrewStrip.tsx';
 import { WorkDesks } from './components/desks/WorkDesks.tsx';
@@ -106,6 +107,8 @@ export function App() {
             <span className="h-8 w-8 animate-spin rounded-full border-2 border-[#383840] border-t-[#82d1af]" />
             <span>正在连接麦秆画多 Agent 创作工坊…</span>
           </div>
+        ) : activeView === 'board' ? (
+          <ProductionDesk />
         ) : activeView === 'crew' ? (
           <Suspense fallback={<div className="p-8 text-center text-sm text-zinc-400">正在连接协作现场…</div>}>
             <CrewView
@@ -139,7 +142,7 @@ export function App() {
               onToggleAutoSchedule={() => void toggleAutoSchedule()}
               onSelectWorkflow={(kind) => {
                 setFilterKind(kind);
-                setActiveView('board');
+                setActiveView('kanban');
               }}
               onSelectJob={openJobDetail}
               onOpenArtwork={() => openModal('artwork')}
@@ -162,7 +165,7 @@ export function App() {
                 onRunPending={() => void runPendingQueue()}
               />
             )}
-            <div className={activeView === 'board' ? 'hidden md:block' : 'block'}>
+            <div className={activeView === 'kanban' ? 'hidden md:block' : 'block'}>
               <WorkDesks jobs={jobs} artwork={artwork} onSelectJob={openJobDetail} />
             </div>
           </div>
