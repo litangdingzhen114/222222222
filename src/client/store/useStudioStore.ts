@@ -14,6 +14,7 @@ import type {
 } from '../../shared/types.ts';
 import * as api from '../api/client.ts';
 import { clearCloudState, loadCloudState, prepareArtworkUpload, saveCloudState } from './cloudDb.ts';
+import { hydrateCloudJobs } from './cloudHydration.ts';
 
 export type WorkspaceView = 'kanban' | 'board' | 'desks' | 'dag' | 'crew';
 export type ModalId =
@@ -348,12 +349,9 @@ export const useStudioStore = create<StudioStore>((set, get) => {
         const remote = await api.fetchStudioState();
         if (remote.mode === 'vercel-cloud') {
           const cached = await loadCloudState();
+          const hydratedArtwork = cached?.artwork ?? remote.artwork;
           const hydratedJobs = cached?.jobs?.length
-            ? cached.jobs.map((j) =>
-                j.lane === 1 || j.lane === 2 || j.status === 'queued'
-                  ? { ...j, queued:false, lane: 0 as JobLane, progress: 0, status: 'idle', nodeLabel: '等待重新执行' }
-                  : j,
-              )
+            ? hydrateCloudJobs(cached.jobs, remote.jobs, hydratedArtwork)
             : remote.jobs;
 
           set({
@@ -361,7 +359,7 @@ export const useStudioStore = create<StudioStore>((set, get) => {
             loading: false,
             mode: 'vercel-cloud',
             autoSchedule: cached?.autoSchedule ?? remote.autoSchedule,
-            artwork: cached?.artwork ?? remote.artwork,
+            artwork: hydratedArtwork,
             jobs: enrichJobs(hydratedJobs),
             comfy: remote.comfy,
           });

@@ -1,6 +1,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { getCloudInitialState } from '../src/server/cloud-engine.ts';
+import { hydrateCloudJobs } from '../src/client/store/cloudHydration.ts';
 import type { ArtworkState, Job } from '../src/shared/types.ts';
 import { previousProof } from '../src/shared/revision.ts';
 import {
@@ -160,4 +161,30 @@ test('cloud initial state includes verified sample coreRoi and invalidates align
   };
   assert.equal(coreBox(job1002, newerArt), null);
   assert.deepEqual(changesSinceRun(state.jobs, job1002, newerArt), ['原作已更换']);
+});
+
+test('hydrateCloudJobs backfills missing sample coreRoi from remote defaults while keeping custom artwork invalidation', () => {
+  const remote = getCloudInitialState();
+  const legacyCached = remote.jobs.map((j) => ({
+    ...j,
+    coreRoi: undefined,
+    qa: j.qa ? { ...j.qa, checkedAt: undefined } : j.qa,
+    lastRun: j.lastRun ? { ...j.lastRun, finishedAt: undefined } : j.lastRun,
+  }));
+
+  const hydratedDefault = hydrateCloudJobs(legacyCached, remote.jobs, remote.artwork);
+  for (const id of [1001, 1002, 1003]) {
+    const job = hydratedDefault.find((j) => j.id === id)!;
+    assert.ok(coreBox(job, remote.artwork), `hydrated legacy sample #${id} should support core alignment`);
+  }
+
+  const customArt: ArtworkState = {
+    ...remote.artwork,
+    custom: true,
+    updatedAt: new Date(Date.parse(remote.artwork.updatedAt) + 60_000).toISOString(),
+  };
+  const hydratedCustom = hydrateCloudJobs(legacyCached, remote.jobs, customArt);
+  const sample1002 = hydratedCustom.find((j) => j.id === 1002)!;
+  assert.equal(coreBox(sample1002, customArt), null);
+  assert.deepEqual(changesSinceRun(hydratedCustom, sample1002, customArt), ['原作已更换']);
 });
